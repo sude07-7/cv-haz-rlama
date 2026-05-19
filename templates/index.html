@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Süper Dinamik CV Stüdyosu Pro v3.6</title>
+    
+    <!-- Tailwind CSS v4 ve HTML2PDF Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@400;700&family=Fira+Code:wght@400;600&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .draggable-section {
+            cursor: grab;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .draggable-section:active { cursor: grabbing; }
+        .dragging { opacity: 0.5; background: rgba(99, 102, 241, 0.05); transform: scale(0.98); }
+
+        :root {
+            --primary-color: #1e3a8a;
+            --font-family: 'Inter', sans-serif;
+            --page-padding: 20mm;
+            --line-height: 1.5;
+            --paper-color: #ffffff;
+        }
+
+        .custom-render {
+            font-family: var(--font-family) !important;
+            line-height: var(--line-height) !important;
+            background-color: var(--paper-color) !important;
+        }
+    </style>
+</head>
+<body id="appBody" class="bg-slate-50 text-slate-900 min-h-screen p-4 lg:p-8 transition-colors duration-300">
+
+    <!-- ÜST PANEL -->
+    <div class="max-w-[1700px] mx-auto mb-6 flex justify-between items-center bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
+        <div>
+            <h1 class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 tracking-wider">NEXUS CV BUILDER v3.6</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Fotoğraf entegrasyonlu, esnek büyük/küçük alan kontrollü SaaS CV Mimarı.</p>
+        </div>
+        <button onclick="toggleSiteMode()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer hover:opacity-80 transition">
+            🌓 SİTE MODUNU DEĞİŞTİR
+        </button>
+    </div>
+
+    <div class="max-w-[1700px] mx-auto grid grid-cols-1 xl:grid-cols-12 gap-8">
+        
+        <!-- ================= SOL PANEL: KONTROL MERKEZİ ================= -->
+        <div class="xl:col-span-5 space-y-6 max-h-[85vh] xl:overflow-y-auto pr-2">
+            
+            <!-- STİL VE SINIRSIZ RENK SEÇİCİLER -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 space-y-4 transition-colors">
+                <h2 class="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">🎨 Gelişmiş Tasarım Laboratuvarı</h2>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Yazı Tipi -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Yazı Tipi</label>
+                        <select id="cfgFont" onchange="applyStyles()" class="w-full mt-1 p-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm outline-none dark:text-white">
+                            <option value="'Inter', sans-serif">Modern / Minimalist (Inter)</option>
+                            <option value="'Montserrat', sans-serif">Geniş / Dikkat Çekici (Montserrat)</option>
+                            <option value="'Playfair Display', serif">Klasik / Kurumsal (Playfair)</option>
+                            <option value="'Fira Code', monospace">Yazılımcı / Teknik (Fira Code)</option>
+                        </select>
+                    </div>
+                    <!-- Yapılandırma Boşlukları -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Satır Aralığı</label>
+                        <select id="cfgSpacing" onchange="applyStyles()" class="w-full mt-1 p-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm outline-none dark:text-white">
+                            <option value="1.2">Sıkışık</option>
+                            <option value="1.5" selected>Düzenli</option>
+                            <option value="1.8">Geniş</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 items-center">
+                    <!-- Kenar Boşluğu -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Kenar Boşluğu</label>
+                        <select id="cfgPadding" onchange="applyStyles()" class="w-full mt-1 p-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs outline-none dark:text-white">
+                            <option value="12mm">Dar</option>
+                            <option value="20mm" selected>Normal</option>
+                            <option value="25mm">Geniş</option>
+                        </select>
+                    </div>
+                    <!-- Tema Rengi -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Yazı & Tema Rengi</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="cfgColor" value="#1e3a8a" oninput="applyStyles()" class="w-10 h-10 border border-gray-200 rounded-lg cursor-pointer bg-transparent">
+                            <span class="text-xs font-mono text-gray-500 dark:text-gray-400">Renk Seç</span>
+                        </div>
+                    </div>
+                    <!-- Kağıt Rengi -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Kağıt Rengi</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="cfgPaperColor" value="#ffffff" oninput="applyStyles()" class="w-10 h-10 border border-gray-200 rounded-lg cursor-pointer bg-transparent">
+                            <span class="text-xs font-mono text-gray-500 dark:text-gray-400">Renk Seç</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fotoğraf Yükleme -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Profil Fotoğrafı Seçin</label>
+                    <input type="file" id="inPhoto" accept="image/*" onchange="loadPhoto(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                </div>
+            </div>
+
+            <!-- SABİT BİLGİ ALANLARI -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 space-y-4 transition-colors">
+                <h2 class="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">👤 Temel Bilgiler</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="text" id="inName" oninput="liveSync()" placeholder="Adınız Soyadınız" class="p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white">
+                    <input type="text" id="inTitle" oninput="liveSync()" placeholder="Unvan / Meslek" class="p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="email" id="inEmail" oninput="liveSync()" placeholder="E-Posta" class="p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white">
+                    <input type="text" id="inPhone" oninput="liveSync()" placeholder="Telefon" class="p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="text" id="inGithub" oninput="liveSync()" placeholder="GitHub" class="p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white">
+                    <input type="text" id="inLinkedin" oninput="liveSync()" placeholder="LinkedIn" class="p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white">
+                </div>
+                <textarea id="inSummary" oninput="liveSync()" rows="2" placeholder="Ön yazı / Profil özeti..." class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white"></textarea>
+                <input type="text" id="inSkills" oninput="liveSync()" placeholder="Yetenekler (Virgülle ayırın)" class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm rounded-xl outline-none dark:text-white">
+            </div>
+
+            <!-- İSTEĞE BAĞLI ÖZEL BÜYÜK/KÜÇÜK KUTUCUKLAR -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 space-y-4 transition-colors">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">➕ Özel Alan Ekleme Paneli</h2>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="addNewCustomField('large')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                            + Büyük Kutu
+                        </button>
+                        <button type="button" onclick="addNewCustomField('small')" class="bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                            + Küçük Kutu (Medium vb.)
+                        </button>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500">Büyük kutu uzun paragraflar içindir. Küçük kutu ise Medium linki, portfolyo gibi tek satırlık kısa bilgiler içindir.</p>
+                
+                <!-- Dinamik Eklenen Form Kutuları Buraya Gelecek -->
+                <div id="customFieldsFormContainer" class="space-y-3"></div>
+            </div>
+
+            <!-- AKSİYON DÜĞMELERİ -->
+            <div class="flex gap-4">
+                <button type="button" onclick="triggerPythonSync()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl transition text-xs tracking-wider cursor-pointer shadow-lg">
+                    🔄 GÜNCELLE VE SENKRONİZE ET
+                </button>
+                <button type="button" onclick="generatePerfectPDF()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition text-xs tracking-wider cursor-pointer shadow-lg">
+                    💾 KUSURSUZ PDF OLARAK İNDİR
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= SAĞ PANEL: CANLI CV ÇIKTI ALANI ================= -->
+        <div class="xl:col-span-7 overflow-x-auto flex justify-center items-start p-2 bg-slate-200 dark:bg-slate-900 rounded-2xl border border-slate-300/40 inner-shadow">
+            
+            <div id="cvPaper" class="a4-page custom-render text-slate-800" style="padding: var(--page-padding);">
+                
+                <!-- ÜST BANNER (Görsel ve Temel Künye) -->
+                <div class="border-b-2 pb-6 flex justify-between items-center dynamic-border-target" style="border-color: var(--primary-color);">
+                    <div class="flex items-center gap-5">
+                        
+                        <!-- 📸 PROFİL FOTOĞRAFI ALANI (Burası Artık Görünür ve Tam Uyumlu!) -->
+                        <div id="photoBox" class="w-24 h-24 rounded-full border-2 overflow-hidden bg-slate-100 flex items-center justify-center dynamic-border-target" style="border-color: var(--primary-color);">
+                            <!-- Varsayılan bir boş siluet görseli koyduk, resim yüklenince değişir -->
+                            <img id="outPhoto" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <div>
+                            <h1 id="outName" class="text-3xl font-black uppercase tracking-tight">ADINIZ SOYADINIZ</h1>
+                            <p id="outTitle" class="text-sm font-semibold uppercase tracking-widest mt-1 dynamic-text-target" style="color: var(--primary-color);">PROFESYONEL UNVAN</p>
+                        </div>
+                    </div>
+                    <div class="text-right text-[11px] space-y-0.5 text-slate-600 font-medium">
+                        <div id="outEmail">✉ info@domain.com</div>
+                        <div id="outPhone">📞 0555 555 55 55</div>
+                        <div id="outGithub">🔗 github.com</div>
+                        <div id="outLinkedin">💼 linkedin.com</div>
+                        <div id="smallFieldsContainer" class="space-y-0.5"></div>
+                    </div>
+                </div>
+
+                <!-- SÜRÜKLE BIRAK DÜZEN ALANI -->
+                <div id="dropZone" class="mt-6 space-y-6">
+                    
+                    <!-- Sabit Profil Bölümü -->
+                    <div id="secSummary" draggable="true" class="draggable-section p-2 rounded-lg border border-transparent hover:border-indigo-500/10 hover:bg-slate-500/5 relative group">
+                        <span class="absolute -left-6 top-2 text-slate-400 opacity-0 group-hover:opacity-100 transition text-sm font-bold select-none">≡</span>
+                        <h3 class="text-xs font-bold uppercase tracking-widest border-b pb-1 mb-2 dynamic-text-target dynamic-border-target" style="color: var(--primary-color); border-color: #e2e8f0;">✦ Profil Özeti</h3>
+                        <p id="outSummary" class="text-xs text-slate-600 leading-relaxed font-light">Doldurduğunuz özet buraya yansır.</p>
+                    </div>
+
+                    <!-- Sabit Yetenekler Bölümü -->
+                    <div id="secSkills" draggable="true" class="draggable-section p-2 rounded-lg border border-transparent hover:border-indigo-500/10 hover:bg-slate-500/5 relative group">
+                        <span class="absolute -left-6 top-2 text-slate-400 opacity-0 group-hover:opacity-100 transition text-sm font-bold select-none">≡</span>
+                        <h3 class="text-xs font-bold uppercase tracking-widest border-b pb-1 mb-2 dynamic-text-target dynamic-border-target" style="color: var(--primary-color); border-color: #e2e8f0;">✦ Teknik Yetkinlikler</h3>
+                        <div id="outSkillsContainer" class="flex flex-wrap gap-2 pt-1">
+                            <span class="text-[11px] bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium border border-slate-200">Örnek Yetenek</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SAF JS DİNAMİK YÖNETİM MOTORU -->
+    <script>
+        let customFieldCounter = 0;
+
+        // 1. SINIRSIZ BÜYÜK VEYA KÜÇÜK KUTUCUK EKLEME FONKSİYONU
+        function addNewCustomField(type = 'large') {
+            customFieldCounter++;
+            const fieldId = `customField_${customFieldCounter}`;
+            const formContainer = document.getElementById('customFieldsFormContainer');
+            
+            if (type === 'large') {
+                const formHtml = `
+                    <div id="formBlock_${fieldId}" data-type="large" class="p-3 bg-slate-50 dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <input type="text" id="inputTitle_${fieldId}" oninput="syncCustomFields()" value="Özel Başlık ${customFieldCounter}" class="bg-transparent text-xs font-bold text-indigo-600 dark:text-indigo-400 outline-none border-b border-dashed border-indigo-400 w-2/3">
+                            <button type="button" onclick="removeCustomField('${fieldId}', 'large')" class="text-red-500 hover:text-red-700 text-xs font-mono">Sil</button>
+                        </div>
+                        <textarea id="inputText_${fieldId}" oninput="syncCustomFields()" rows="2" placeholder="Açıklama veya detayları girin..." class="w-full p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs outline-none dark:text-white"></textarea>
+                    </div>
+                `;
+                formContainer.insertAdjacentHTML('beforeend', formHtml);
+
+                const paperContainer = document.getElementById('dropZone');
+                const paperHtml = `
+                    <div id="paperBlock_${fieldId}" draggable="true" class="draggable-section p-2 rounded-lg border border-transparent hover:border-indigo-500/10 hover:bg-slate-500/5 relative group">
+                        <span class="absolute -left-6 top-2 text-slate-400 opacity-0 group-hover:opacity-100 transition text-sm font-bold select-none">≡</span>
+                        <h3 id="paperTitle_${fieldId}" class="text-xs font-bold uppercase tracking-widest border-b pb-1 mb-2 dynamic-text-target" style="color: var(--primary-color);">✦ Özel Başlık ${customFieldCounter}</h3>
+                        <p id="paperText_${fieldId}" class="text-xs text-slate-600 leading-relaxed font-light">İçerik bilgisi...</p>
+                    </div>
+                `;
+                paperContainer.insertAdjacentHTML('beforeend', paperHtml);
+
+            } else {
+                const formHtml = `
+                    <div id="formBlock_${fieldId}" data-type="small" class="p-3 bg-purple-50 dark:bg-purple-950/30 rounded-xl border border-purple-200 dark:border-purple-900 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <input type="text" id="inputTitle_${fieldId}" oninput="syncCustomFields()" value="Medium" class="bg-transparent text-xs font-bold text-purple-600 dark:text-purple-400 outline-none border-b border-dashed border-purple-400 w-2/3">
+                            <button type="button" onclick="removeCustomField('${fieldId}', 'small')" class="text-red-500 hover:text-red-700 text-xs font-mono">Sil</button>
+                        </div>
+                        <input type="text" id="inputText_${fieldId}" oninput="syncCustomFields()" placeholder="medium.com/@kullaniciadi" class="w-full p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-xs outline-none dark:text-white">
+                    </div>
+                `;
+                formContainer.insertAdjacentHTML('beforeend', formHtml);
+
+                const smallContainer = document.getElementById('smallFieldsContainer');
+                const smallHtml = `
+                    <div id="paperBlock_${fieldId}" class="text-right text-[11px] font-medium text-slate-600">
+                        <span id="paperTitle_${fieldId}" class="font-semibold text-slate-400">Medium:</span> 
+                        <span id="paperText_${fieldId}">link</span>
+                    </div>
+                `;
+                smallContainer.insertAdjacentHTML('beforeend', smallHtml);
+            }
+
+            bindDragEvents();
+            applyStyles();
+            syncCustomFields();
+        }
+
+        function removeCustomField(id, type) {
+            document.getElementById(`formBlock_${id}`)?.remove();
+            document.getElementById(`paperBlock_${id}`)?.remove();
+        }
+
+        function syncCustomFields() {
+            const blocks = document.querySelectorAll('[id^="formBlock_"]');
+            blocks.forEach(block => {
+                const id = block.id.replace('formBlock_', '');
+                const type = block.getAttribute('data-type');
+                
+                const titleVal = document.getElementById(`inputTitle_${id}`).value || "BAŞLIK";
+                const textVal = document.getElementById(`inputText_${id}`).value || "...";
+
+                if (type === 'large') {
+                    document.getElementById(`paperTitle_${id}`).innerText = "✦ " + titleVal;
+                    document.getElementById(`paperText_${id}`).innerText = textVal;
+                } else {
+                    document.getElementById(`paperTitle_${id}`).innerText = titleVal + ":";
+                    document.getElementById(`paperText_${id}`).innerText = textVal;
+                }
+            });
+        }
+
+        // 2. TEMEL REALTİME SYNC MOTORU
+        function liveSync() {
+            document.getElementById('outName').innerText = document.getElementById('inName').value || "ADINIZ SOYADINIZ";
+            document.getElementById('outTitle').innerText = document.getElementById('inTitle').value || "PROFESYONEL UNVAN";
+            document.getElementById('outEmail').innerText = document.getElementById('inEmail').value ? "✉ " + document.getElementById('inEmail').value : "✉ info@domain.com";
+            document.getElementById('outPhone').innerText = document.getElementById('inPhone').value ? "📞 " + document.getElementById('inPhone').value : "📞 0555 555 55 55";
+            document.getElementById('outGithub').innerText = document.getElementById('inGithub').value ? "🔗 " + document.getElementById('inGithub').value : "🔗 github.com";
+            document.getElementById('outLinkedin').innerText = document.getElementById('inLinkedin').value ? "💼 " + document.getElementById('inLinkedin').value : "💼 linkedin.com";
+            document.getElementById('outSummary').innerText = document.getElementById('inSummary').value || "Profil özeti alanı...";
+
+            const skillsValue = document.getElementById('inSkills').value;
+            const container = document.getElementById('outSkillsContainer');
+            container.innerHTML = '';
+            if (skillsValue.trim() !== '') {
+                skillsValue.split(',').forEach(skill => {
+                    if(skill.trim()) {
+                        container.innerHTML += `<span class="text-[11px] bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium border border-slate-200/60">${skill.trim()}</span>`;
+                    }
+                });
+            } else {
+                container.innerHTML = `<span class="text-[11px] bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium border border-slate-200">Örnek Yetenek</span>`;
+            }
+        }
+
+        // 3. TAM KONTROLLÜ STİL VE RENK MOTORU
+        function applyStyles() {
+            const font = document.getElementById('cfgFont').value;
+            const color = document.getElementById('cfgColor').value;
+            const padding = document.getElementById('cfgPadding').value;
+            const spacing = document.getElementById('cfgSpacing').value;
+            const paperColor = document.getElementById('cfgPaperColor').value;
+
+            document.documentElement.style.setProperty('--font-family', font);
+            document.documentElement.style.setProperty('--primary-color', color);
+            document.documentElement.style.setProperty('--page-padding', padding);
+            document.documentElement.style.setProperty('--line-height', spacing);
+            document.documentElement.style.setProperty('--paper-color', paperColor);
+
+            document.getElementById('cvPaper').style.padding = padding;
+            
+            document.querySelectorAll('.dynamic-text-target').forEach(el => {
+                el.style.color = color;
+            });
+            document.querySelectorAll('.dynamic-border-target').forEach(el => {
+                el.style.borderColor = color;
+            });
+        }
+
+        // 📸 FOTOĞRAF MOTORU (Base64 Mimarisiyle PDF Güvenli Hale Getirildi)
+        function loadPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('outPhoto').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 4. GÜÇLENDİRİLMİŞ SÜRÜKLE BIRAK SİSTEMİ
+        const dropZone = document.getElementById('dropZone');
+        let draggingElement = null;
+
+        function bindDragEvents() {
+            const draggables = document.querySelectorAll('.draggable-section');
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', () => {
+                    draggingElement = draggable;
+                    draggable.classList.add('dragging');
+                });
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('dragging');
+                    draggingElement = null;
+                });
+            });
+        }
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(dropZone, e.clientY);
+            if (afterElement == null) {
+                dropZone.appendChild(draggingElement);
+            } else {
+                dropZone.insertBefore(draggingElement, afterElement);
+            }
+        });
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.draggable-section:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // 5. PYTHON BACKEND SENKRONİZASYON BUTONU
+        function triggerPythonSync() {
+            const dataPayload = {
+                name: document.getElementById('inName').value,
+                title: document.getElementById('inTitle').value,
+                email: document.getElementById('inEmail').value,
+                phone: document.getElementById('inPhone').value,
+                github: document.getElementById('inGithub').value,
+                linkedin: document.getElementById('inLinkedin').value,
+                summary: document.getElementById('inSummary').value,
+                skills: document.getElementById('inSkills').value
+            };
+
+            fetch('/generate-cv', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataPayload)
+            })
+            .then(res => {
+                if(res.ok) alert('🚀 Sunucu Senkronizasyonu Başarılı: Veriler Python tabanlı backend mimarinize gönderildi.');
+                else alert('Senkronizasyon hatası.');
+            }).catch(() => alert('Flask sunucusuna (app.py) erişilemiyor. Lütfen terminalden çalıştırın.'));
+        }
+
+        // 6. KESİN ÇALIŞAN PDF İNDİRME MOTORU
+        function generatePerfectPDF() {
+            const element = document.getElementById('cvPaper');
+            const nameField = document.getElementById('inName').value || 'Profesyonel';
+            
+            const pdfConfig = {
+                margin:       0,
+                filename:     `${nameField.replace(/\s+/g, '_')}_Custom_CV.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0, scrollX: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            if (typeof html2pdf !== 'undefined') {
+                html2pdf().set(pdfConfig).from(element).save();
+            } else {
+                alert('İndirme motoru hazırlanıyor, lütfen tekrar tıklayın.');
+            }
+        }
+
+        function toggleSiteMode() {
+            const body = document.getElementById('appBody');
+            body.classList.toggle('dark');
+            body.style.backgroundColor = body.classList.contains('dark') ? "#0f172a" : "#f8fafc";
+        }
+
+        // İlk Tetiklemeler
+        bindDragEvents();
+        applyStyles();
+    </script>
+</body>
+</html>
